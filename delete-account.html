@@ -1,0 +1,86 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Account & Data Deletion â€” PomoPaws</title>
+  <style>
+    :root {
+      --bg1: #1a1030;
+      --bg2: #2a1c55;
+      --bg3: #111b3a;
+      --card: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.18);
+      --text: #f5f1ff;
+      --muted: #d0c8ec;
+      --accent: #b9a0ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+      padding: 24px;
+      line-height: 1.65;
+    }
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px;
+      backdrop-filter: blur(18px);
+    }
+    a { color: var(--accent); }
+    h1 { margin-top: 0; }
+    h2 { margin-top: 28px; font-size: 1.25rem; color: #ffffff; }
+    p, li { color: var(--muted); }
+    .back { display: inline-block; margin-bottom: 16px; text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="./index.html">â† Back to PomoPaws Legal</a>
+    <h1>Account & Data Deletion</h1>
+    <p>
+      You can permanently delete your PomoPaws account and all synced cloud data at any time using
+      either method below.
+    </p>
+
+    <h2>Option 1: Delete Immediately Inside the App (Fastest)</h2>
+    <ol>
+      <li>Open <strong>PomoPaws</strong> and sign in if you are not already signed in.</li>
+      <li>Go to <strong>Settings â†’ Account & Sync</strong>.</li>
+      <li>Tap <strong>Delete Account</strong> and confirm.</li>
+    </ol>
+    <p>
+      This immediately deletes your synced profile (<code>users/{uid}</code>), all synced focus/break
+      session logs (<code>users/{uid}/sessions/*</code>), and your Firebase Authentication record.
+    </p>
+
+    <h2>Option 2: Request Deletion by Email (If You Uninstalled the App)</h2>
+    <ol>
+      <li>Send an email to <a href="mailto:farcatech@gmail.com?subject=PomoPaws%20Account%20Deletion%20Request">farcatech@gmail.com</a>.</li>
+      <li>Use the subject line: <strong>PomoPaws Account Deletion Request</strong>.</li>
+      <li>Send it from the Google email address connected to your PomoPaws account (or include your Guest UID if known).</li>
+    </ol>
+    <p>
+      We verify ownership and permanently delete your cloud data within <strong>30 days</strong> (usually much sooner).
+    </p>
+
+    <h2>What Data Is Deleted?</h2>
+    <ul>
+      <li>Your Firebase Authentication account (UID, email, display name).</li>
+      <li>Your Cloud Firestore profile (pet name, coat, XP, level, streaks, unlocked items).</li>
+      <li>All synced focus and break session logs and notes.</li>
+    </ul>
+    <p>
+      Local-only data remaining on your device can be removed anytime by clearing app storage or
+      uninstalling PomoPaws. Aggregated financial/billing records managed by Google Play (if you make a
+      purchase) are retained by Google as required by tax law.
+    </p>
+  </main>
+</body>
+</html>

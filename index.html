@@ -1,0 +1,684 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PomoPaws â€” Cozy Pomodoro Timer with Mochi</title>
+  <meta name="description" content="Stay focused with Mochi the cat. Liquid Glass themes, animated focus scenes, hourly stats, monthly heatmaps, 9:16 share cards, and offline-first cloud sync." />
+  <link rel="icon" type="image/png" href="./assets/icon.png" />
+  <style>
+    :root {
+      --bg1: #1a1030;
+      --bg2: #2a1c55;
+      --bg3: #111b3a;
+      --glass: rgba(255, 255, 255, 0.08);
+      --glass-strong: rgba(255, 255, 255, 0.12);
+      --border: rgba(255, 255, 255, 0.20);
+      --text: #f5f1ff;
+      --muted: #d0c8ec;
+      --primary: #b9a0ff;
+      --on-primary: #1c1236;
+      --pink: #f29ac8;
+      --blue: #7fb6ff;
+      --radius: 26px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Nunito", sans-serif;
+      color: var(--text);
+      background: linear-gradient(145deg, var(--bg1), var(--bg2) 52%, var(--bg3));
+      background-attachment: fixed;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Ambient static blobs behind Liquid Glass */
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.34;
+    }
+    .blob-1 { width: 420px; height: 420px; background: #9b7bff; top: -120px; left: -120px; }
+    .blob-2 { width: 420px; height: 420px; background: #f29ac8; top: 320px; right: -150px; opacity: 0.26; }
+    .blob-3 { width: 440px; height: 440px; background: #7fb6ff; bottom: -140px; left: 10%; opacity: 0.28; }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    /* Floating glass navbar */
+    header {
+      position: sticky;
+      top: 14px;
+      z-index: 20;
+      padding: 14px 22px 0;
+    }
+    nav {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 18px;
+      background: rgba(20, 14, 38, 0.58);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 12px 32px rgba(10, 6, 24, 0.35);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 900;
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
+    }
+    .brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 8px 14px;
+      border-radius: 999px;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.10);
+      color: #ffffff;
+    }
+    .nav-links a.cta {
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 800;
+    }
+    .nav-links a.cta:hover {
+      opacity: 0.92;
+      color: var(--on-primary);
+    }
+
+    /* Glass utility card */
+    .glass-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 14px 40px rgba(8, 4, 22, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+    }
+
+    /* Hero section */
+    .hero {
+      padding: 46px 0 36px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 36px;
+      align-items: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(185, 160, 255, 0.16);
+      border: 1px solid rgba(185, 160, 255, 0.35);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.84rem;
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(2.2rem, 4.4vw, 3.4rem);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      font-weight: 900;
+    }
+    .hero h1 span {
+      background: linear-gradient(120deg, #e5d8ff, #f29ac8, #8cc8ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p.lead {
+      font-size: 1.08rem;
+      color: var(--muted);
+      margin: 0 0 24px;
+      max-width: 540px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #cbb8ff, #b9a0ff, #9b7bff);
+      color: var(--on-primary);
+      font-weight: 900;
+      text-decoration: none;
+      box-shadow: 0 10px 26px rgba(155, 123, 255, 0.34);
+      transition: transform 0.16s ease;
+    }
+    .btn-primary:hover { transform: translateY(-2px); }
+    .btn-glass {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 999px;
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .btn-glass:hover { transform: translateY(-2px); border-color: var(--primary); }
+
+    .hero-highlights {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 520px;
+    }
+    .mini-stat {
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .mini-stat strong { display: block; font-size: 1.15rem; color: #ffffff; }
+    .mini-stat span { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+
+    /* Phone frame mockup */
+    .phone-stage {
+      display: flex;
+      justify-content: center;
+    }
+    .phone-frame {
+      width: 292px;
+      padding: 10px;
+      border-radius: 40px;
+      background: linear-gradient(155deg, rgba(255,255,255,0.28), rgba(255,255,255,0.06));
+      border: 1px solid rgba(255,255,255,0.34);
+      box-shadow: 0 28px 70px rgba(8, 4, 24, 0.58);
+    }
+    .phone-frame img {
+      display: block;
+      width: 100%;
+      border-radius: 31px;
+    }
+
+    /* Section headings */
+    section { padding: 48px 0; }
+    .section-head {
+      text-align: center;
+      max-width: 650px;
+      margin: 0 auto 30px;
+    }
+    .section-head h2 {
+      margin: 0 0 8px;
+      font-size: clamp(1.7rem, 3vw, 2.3rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+    .section-head p { margin: 0; color: var(--muted); font-size: 1rem; }
+
+    /* Interactive Theme Switcher */
+    .theme-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .theme-btn:hover { border-color: var(--primary); }
+    .theme-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: transparent;
+    }
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.5);
+    }
+    .theme-showcase {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 28px;
+      align-items: center;
+      padding: 28px;
+    }
+    .theme-info h3 { margin: 0 0 8px; font-size: 1.55rem; }
+    .theme-info p { color: var(--muted); margin: 0 0 18px; }
+    .theme-points {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .theme-points li {
+      padding: 11px 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      font-weight: 600;
+      font-size: 0.93rem;
+    }
+
+    /* Focus Scenes gallery */
+    .scenes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .scene-card {
+      padding: 16px;
+      transition: transform 0.18s ease;
+    }
+    .scene-card:hover { transform: translateY(-4px); }
+    .scene-card img {
+      width: 100%;
+      border-radius: 20px;
+      display: block;
+      margin-bottom: 14px;
+    }
+    .scene-card h3 { margin: 0 0 4px; font-size: 1.15rem; }
+    .scene-card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+    /* Analytics & Heatmap split */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 26px;
+      align-items: center;
+      padding: 28px;
+    }
+    .analytics-grid img {
+      width: 100%;
+      border-radius: 22px;
+      display: block;
+    }
+    .feature-list {
+      display: grid;
+      gap: 12px;
+      padding: 0;
+      margin: 18px 0 0;
+      list-style: none;
+    }
+    .feature-list li {
+      padding: 12px 15px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+    .feature-list strong { color: #ffffff; }
+
+    /* Legal & Important Links Index */
+    .legal-section {
+      padding-bottom: 64px;
+    }
+    .legal-box {
+      padding: 32px;
+    }
+    .legal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+    .legal-link {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px;
+      border-radius: 20px;
+      text-decoration: none;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .legal-link:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      background: rgba(185, 160, 255, 0.12);
+    }
+    .legal-link strong { display: block; font-size: 1.05rem; margin-bottom: 4px; }
+    .legal-link span { display: block; color: var(--muted); font-size: 0.89rem; }
+    .arrow {
+      font-size: 1.2rem;
+      color: var(--primary);
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px 22px 42px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      position: relative;
+      z-index: 1;
+    }
+    footer a { color: var(--primary); }
+
+    @media (max-width: 860px) {
+      .hero, .theme-showcase, .analytics-grid { grid-template-columns: 1fr; }
+      .scenes-grid, .legal-grid { grid-template-columns: 1fr; }
+      .hero { text-align: center; padding-top: 28px; }
+      .hero p.lead, .hero-highlights { margin-left: auto; margin-right: auto; }
+      .hero-actions { justify-content: center; }
+      nav { border-radius: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <header>
+    <nav>
+      <a class="brand" href="#top">
+        <img src="./assets/icon.png" alt="PomoPaws icon" />
+        <span>PomoPaws</span>
+      </a>
+      <div class="nav-links">
+        <a href="#themes">Themes</a>
+        <a href="#mochi">Mochi Scenes</a>
+        <a href="#analytics">Stats &amp; Cards</a>
+        <a class="cta" href="#legal">Legal Index</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top" class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div>
+        <div class="pill">ðŸ¾ Cozy Pomodoro Companion â€¢ Android</div>
+        <h1>Focus deeply with <span>Mochi by your side.</span></h1>
+        <p class="lead">
+          PomoPaws blends an Apple-style Liquid Glass interface, an interactive cat companion with 6 animated study activities, hourly analytics, monthly focus heatmaps, and offline-first cloud sync.
+        </p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="#themes">Explore Visuals</a>
+          <a class="btn-glass" href="#legal">Legal &amp; Deletion Links</a>
+        </div>
+        <div class="hero-highlights">
+          <div class="mini-stat">
+            <strong>5 Themes</strong>
+            <span>Light &amp; Dark Glass</span>
+          </div>
+          <div class="mini-stat">
+            <strong>6 Activities</strong>
+            <span>Animated Mochi</span>
+          </div>
+          <div class="mini-stat">
+            <strong>7 Cards</strong>
+            <span>9:16 Share Stories</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="phone-stage">
+        <div class="phone-frame">
+          <img src="./assets/screen_lavender_dark.png" alt="PomoPaws Lavender Dark Liquid Glass home screen" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 Liquid Glass Themes -->
+    <section id="themes">
+      <div class="section-head">
+        <h2>Five Liquid Glass Themes</h2>
+        <p>Every palette adapts seamlessly across both Light and Dark mode, with a built-in Reduce Transparency accessibility option.</p>
+      </div>
+
+      <div class="theme-tabs" role="tablist">
+        <button class="theme-btn active" data-theme="lavenderDark">
+          <span class="swatch" style="background:#9b7bff"></span>Lavender Dark
+        </button>
+        <button class="theme-btn" data-theme="lavenderLight">
+          <span class="swatch" style="background:#e4d6ff"></span>Lavender Light
+        </button>
+        <button class="theme-btn" data-theme="sakura">
+          <span class="swatch" style="background:#ffd6e7"></span>Sakura Sky
+        </button>
+        <button class="theme-btn" data-theme="matcha">
+          <span class="swatch" style="background:#9fd8b0"></span>Matcha Latte
+        </button>
+        <button class="theme-btn" data-theme="coral">
+          <span class="swatch" style="background:#ff8e9e"></span>Coral Reef
+        </button>
+        <button class="theme-btn" data-theme="sunset">
+          <span class="swatch" style="background:#f27bae"></span>Sunset Grape
+        </button>
+      </div>
+
+      <div class="glass-card theme-showcase">
+        <div class="phone-stage">
+          <div class="phone-frame" style="width: 265px;">
+            <img id="themePreviewImg" src="./assets/screen_lavender_dark.png" alt="Selected PomoPaws theme preview" />
+          </div>
+        </div>
+        <div class="theme-info">
+          <h3 id="themeTitle">Lavender Dark â€” Signature Cozy Glow</h3>
+          <p id="themeDesc">Frosted Liquid Glass surfaces over deep midnight lavender gradients with high-contrast WCAG AA typography.</p>
+          <ul class="theme-points">
+            <li>âœ¨ Translucent glass buttons, tags, mode pill, and floating navigation bar</li>
+            <li>ðŸŽ¯ Solid high-contrast Start button and active tabs for effortless readability</li>
+            <li>ðŸˆ Mochi's cozy room stays sharp inside radius-32 corners with zero blur overlay</li>
+            <li>â™¿ Includes a one-tap <strong>Reduce transparency</strong> toggle in Settings</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mochi Focus Scenes -->
+    <section id="mochi">
+      <div class="section-head">
+        <h2>Meet Mochi â€” Alive While You Focus</h2>
+        <p>Choose from 4 unlockable coats (Calico, Tuxedo, Peach, Cream), pet Mochi for reactions, and pick from 6 animated study activities.</p>
+      </div>
+
+      <div class="scenes-grid">
+        <article class="glass-card scene-card">
+          <img src="./assets/scene_writing.png" alt="Mochi writing behind notebook with moving pencil" />
+          <h3>Writing</h3>
+          <p>Mochi works behind an open notebook with the pencil gliding left-to-right at chin level.</p>
+        </article>
+        <article class="glass-card scene-card">
+          <img src="./assets/scene_painting.png" alt="Mochi painting at tiny easel with paint smudge on nose" />
+          <h3>Painting</h3>
+          <p>At a miniature wooden easel with a palette, water cup, and a playful paint smudge on Mochi's nose.</p>
+        </article>
+        <article class="glass-card scene-card">
+          <img src="./assets/scene_knitting.png" alt="Mochi knitting a scarf that grows longer during the session" />
+          <h3>Knitting</h3>
+          <p>Mochi knits a cozy striped scarf that visibly grows longer as your focus session progresses.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Analytics, Heatmap & Share Cards -->
+    <section id="analytics">
+      <div class="glass-card analytics-grid">
+        <div>
+          <img src="./assets/heatmap_dark.png" alt="PomoPaws monthly Focus Heatmap showing daily hours" />
+        </div>
+        <div>
+          <h2 style="margin-top:0; font-size:1.85rem;">Smart Stats, Heatmaps &amp; 9:16 Share Cards</h2>
+          <p style="color:var(--muted); margin-top:0;">
+            Track every minute accurately â€” even when switching apps or locking your phone â€” and celebrate your consistency.
+          </p>
+          <ul class="feature-list">
+            <li><strong>Monthly Focus Heatmap:</strong> Color-coded calendar with daily logged hours right inside every date cell across all 5 themes.</li>
+            <li><strong>Hourly &amp; Period Charts:</strong> Browse Day, Week, Month, and Year breakdowns plus Most Active Time of Day.</li>
+            <li><strong>7 Swipeable Share Cards:</strong> Classic, Streak, Poster, Week Bars, Polaroid, Level Up, and Calendar in 9:16 story format.</li>
+            <li><strong>Offline-First + Cloud Sync:</strong> Start as a Guest or sign in with Google to back up XP, streaks, and sessions safely in Firebase.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Legal & Important Links Index -->
+    <section id="legal" class="legal-section">
+      <div class="glass-card legal-box">
+        <div class="section-head" style="margin-bottom: 10px;">
+          <h2>Important Links &amp; Legal Index</h2>
+          <p>Everything users, Google Play, and privacy regulators need in one place.</p>
+        </div>
+
+        <div class="legal-grid">
+          <a class="legal-link" href="./privacy-policy.html">
+            <div>
+              <strong>Privacy Policy</strong>
+              <span>Data collected, Firebase storage, GDPR, CCPA/CPRA, DPDP &amp; 13+ policy.</span>
+            </div>
+            <span class="arrow">â†’</span>
+          </a>
+
+          <a class="legal-link" href="./terms.html">
+            <div>
+              <strong>Terms of Service</strong>
+              <span>Acceptable use, disclaimers, IP ownership &amp; subscription rules.</span>
+            </div>
+            <span class="arrow">â†’</span>
+          </a>
+
+          <a class="legal-link" href="./delete-account.html">
+            <div>
+              <strong>Account &amp; Data Deletion</strong>
+              <span>Delete instantly in Settings or request full deletion after uninstalling.</span>
+            </div>
+            <span class="arrow">â†’</span>
+          </a>
+
+          <a class="legal-link" href="mailto:farcatech@gmail.com?subject=PomoPaws%20Support">
+            <div>
+              <strong>Support &amp; Privacy Contact</strong>
+              <span>Reach us directly at <code>farcatech@gmail.com</code> for help or privacy requests.</span>
+            </div>
+            <span class="arrow">â†’</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <strong>PomoPaws</strong> (<code>com.petfocus.app</code>) &nbsp;â€¢&nbsp;
+    <a href="./privacy-policy.html">Privacy Policy</a> &nbsp;â€¢&nbsp;
+    <a href="./terms.html">Terms</a> &nbsp;â€¢&nbsp;
+    <a href="./delete-account.html">Delete Account</a>
+    <br />
+    Â© 2026 PomoPaws. Made for cozy, mindful focus.
+  </footer>
+
+  <script>
+    const themes = {
+      lavenderDark: {
+        img: './assets/screen_lavender_dark.png',
+        title: 'Lavender Dark â€” Signature Cozy Glow',
+        desc: 'Frosted Liquid Glass surfaces over deep midnight lavender gradients with high-contrast WCAG AA typography.'
+      },
+      lavenderLight: {
+        img: './assets/screen_lavender_light.png',
+        title: 'Lavender Light â€” Soft Pastel Glass',
+        desc: 'Airy rose-lavender-sky gradient with luminous white glass pills and crisp deep-violet text.'
+      },
+      sakura: {
+        img: './assets/screen_sakura.png',
+        title: 'Sakura Sky â€” Dreamy Blossom Gradient',
+        desc: 'Soft sakura pink into lavender and pastel sky blue for light, uplifting study sessions.'
+      },
+      matcha: {
+        img: './assets/screen_matcha.png',
+        title: 'Matcha Latte â€” Calm Botanical Green',
+        desc: 'Earthy, soothing matcha tones crafted to keep eyes relaxed during long deep-work blocks.'
+      },
+      coral: {
+        img: './assets/screen_coral.png',
+        title: 'Coral Reef â€” Bright & Playful Contrast',
+        desc: 'Warm coral-rose paired with refreshing seafoam accents in both light and dark modes.'
+      },
+      sunset: {
+        img: './assets/screen_sunset.png',
+        title: 'Sunset Grape â€” Rich Twilight Warmth',
+        desc: 'Golden peach melting into berry pink and deep twilight grape for cozy evening sprints.'
+      }
+    };
+
+    const buttons = document.querySelectorAll('.theme-btn');
+    const previewImg = document.getElementById('themePreviewImg');
+    const themeTitle = document.getElementById('themeTitle');
+    const themeDesc = document.getElementById('themeDesc');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        buttons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const t = themes[btn.dataset.theme];
+        if (!t) return;
+        previewImg.src = t.img;
+        previewImg.alt = t.title;
+        themeTitle.textContent = t.title;
+        themeDesc.textContent = t.desc;
+      });
+    });
+  </script>
+</body>
+</html>
